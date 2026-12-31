@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Red Thread — Happy New Year, Vedant</title>
+  <meta
+    name="description"
+    content="An invisible red thread scrapbook poster from our childhood to forever — Happy New Year 2027, Vedant."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Allura&family=Amatic+SC:wght@400;700&family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Oswald:wght@300;400&family=Special+Elite&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Hidden SVG filters for organic torn-paper edges, crayon red-thread texture & paper grain -->
+  <svg width="0" height="0" class="svg-defs" aria-hidden="true">
+    <defs>
+      <!-- Tactile fibrous paper background noise -->
+      <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.82"
+          numOctaves="3"
+          stitchTiles="stitch"
+          seed="17"
+          result="noise"
+        />
+        <feColorMatrix
+          type="matrix"
+          in="noise"
+          values="0.52 0 0 0 0.42
+                  0 0.46 0 0 0.36
+                  0 0 0.40 0 0.30
+                  0 0 0 0.055 0"
+        />
+      </filter>
+
+      <!-- Organic rough torn edge for paper stickers -->
+      <filter id="torn-paper" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.065 0.09"
+          numOctaves="3"
+          seed="9"
+          result="noise"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="noise"
+          scale="5.5"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+
+      <!-- Scalloped soft deckle edge for "I love you" sticker -->
+      <filter id="deckle-edge" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.032 0.055"
+          numOctaves="3"
+          seed="21"
+          result="noise"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="noise"
+          scale="8"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+
+      <!-- Soft hand-drawn red chalk / colored-pencil texture for the invisible thread -->
+      <filter id="thread-chalk" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.16 0.22"
+          numOctaves="3"
+          seed="5"
+          result="chalk"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="chalk"
+          scale="4.2"
+          xChannelSelector="R"
+          yChannelSelector="G"
+          result="rough"
+        />
+        <feGaussianBlur in="rough" stdDeviation="0.45" />
+      </filter>
+
+      <!-- Secondary delicate wisp texture -->
+      <filter id="thread-wisp" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.28"
+          numOctaves="2"
+          seed="14"
+          result="noise"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="noise"
+          scale="6.5"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+
+      <!-- Ink gradient for the red thread -->
+      <linearGradient id="red-thread-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#8b2025" />
+        <stop offset="28%" stop-color="#a82c2f" />
+        <stop offset="56%" stop-color="#9e2529" />
+        <stop offset="82%" stop-color="#b03134" />
+        <stop offset="100%" stop-color="#8e1e23" />
+      </linearGradient>
+
+      <linearGradient id="red-thread-soft" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#c44d4f" stop-opacity="0.65" />
+        <stop offset="50%" stop-color="#a42d31" stop-opacity="0.52" />
+        <stop offset="100%" stop-color="#cb5d5a" stop-opacity="0.58" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Subtle floating controls -->
+  <header class="floating-controls" aria-label="Page controls">
+    <button
+      type="button"
+      class="pill-btn"
+      id="replayThreadBtn"
+      title="Replay the red thread"
+    >
+      <span class="pill-dot" aria-hidden="true"></span>
+      Replay thread
+    </button>
+    <button
+      type="button"
+      class="pill-btn pill-btn--primary"
+      id="openLetterBtn"
+      title="Open New Year letter"
+    >
+      Open note
+    </button>
+  </header>
+
+  <!-- Ambient subtle drifting petals / sparkle canvas -->
+  <canvas id="ambientCanvas" class="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main gallery scrapbook sheet -->
+  <main class="sheet-wrap">
+    <article class="scrapbook-sheet" id="poster">
+      <!-- Subtle tactile paper grain overlay -->
+      <div class="paper-grain-layer" aria-hidden="true"></div>
+
+      <!-- Quiet top New Year dedication ribbon -->
+      <div class="year-kicker" aria-hidden="true">
+        <span>for vedant</span>
+        <span class="kicker-heart">♥</span>
+        <span>new year 2027</span>
+      </div>
+
+      <!-- ================= COLLAGE STAGE (reference-faithful aspect ratio) ================= -->
+      <section class="collage-stage" id="collageStage" aria-label="The Invisible Red Thread collage">
+        <!-- Layered textured hand-drawn RED THREAD SVG -->
+        <svg
+          class="red-thread-svg"
+          id="redThreadSvg"
+          viewBox="0 0 900 1540"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <!-- Soft outer chalk bleed (gives authentic crayon/yarn depth) -->
+          <path
+            id="threadHalo"
+            class="thread-layer thread-halo"
+            d="M 538 566
+               C 502 584, 464 560, 444 590
+               C 424 622, 474 646, 468 688
+               C 462 728, 396 704, 366 738
+               C 336 772, 376 814, 448 804
+               C 526 792, 606 814, 594 872
+               C 582 930, 514 958, 458 1004
+               C 402 1050, 356 1118, 286 1168"
+            filter="url(#thread-wisp)"
+          />
+
+          <!-- Secondary twisted strand -->
+          <path
+            id="threadStrand"
+            class="thread-layer thread-strand"
+            d="M 541 569
+               C 508 590, 472 568, 450 596
+               C 428 626, 480 652, 474 694
+               C 468 734, 404 712, 374 744
+               C 344 778, 384 820, 454 810
+               C 534 798, 616 820, 602 878
+               C 588 936, 520 964, 464 1010
+               C 408 1056, 360 1122, 286 1168"
+            filter="url(#thread-chalk)"
+          />
+
+          <!-- Main deep crimson yarn core -->
+          <path
+            id="threadCore"
+            class="thread-layer thread-core"
+            d="M 538 566
+               C 504 586, 468 564, 447 593
+               C 426 624, 477 649, 471 691
+               C 465 731, 400 708, 370 741
+               C 340 775, 380 817, 451 807
+               C 530 795, 611 817, 598 875
+               C 585 933, 517 961, 461 1007
+               C 405 1053, 358 1120, 286 1168"
+            filter="url(#thread-chalk)"
+          />
+
+          <!-- Delicate bright crimson highlight fiber -->
+          <path
+            id="threadHighlight"
+            class="thread-layer thread-highlight"
+            d="M 537 567
+               C 505 587, 469 565, 448 594
+               C 427 625, 476 650, 470 692
+               C 464 732, 399 709, 369 742
+               C 339 776, 379 818, 450 808
+               C 529 796, 610 818, 597 876
+               C 584 934, 516 962, 460 1008
+               C 404 1054, 357 1120, 286 1168"
+          />
+
+          <!-- Gentle little tie-knots where the thread holds Vedant's sleeve & Manvi's hand -->
+          <g class="thread-knot" id="knotVedant">
+            <circle cx="538" cy="566" r="4.8" fill="#9c2227" />
+            <circle cx="538" cy="566" r="10" fill="#b43236" opacity="0.2" />
+          </g>
+          <g class="thread-knot" id="knotManvi">
+            <circle cx="286" cy="1168" r="5" fill="#9c2227" />
+            <circle cx="286" cy="1168" r="11" fill="#b43236" opacity="0.22" />
+          </g>
+        </svg>
+
+        <!-- ===== POEM 1 (Top-Left, condensed vintage serif/hand-printed style) ===== -->
+        <div class="poem poem--top" data-reveal>
+          <p>
+            THEY SAY THERE IS AN INVISIBLE RED THREAD<br />
+            THAT CONNECTS THE PEOPLE WHO ARE DESTINED<br />
+            TO FIND EACH OTHER.<br />
+            A THREAD THAT MAY STRETCH, TANGLE, OR TIGHTEN<br />
+            THROUGH TIME, DISTANCE, OR CIRCUMSTANCE...<br />
+            BUT NEVER BREAK.<br />
+            THIS THREAD IS BORN FROM THE HEART<br />
+            AND TIED SOFTLY TO THE LITTLE FINGER,<br />
+            AND EVEN WHEN WE OFTEN CANNOT SEE IT,<br />
+            IT IS ALWAYS THERE, WAITING FOR THE RIGHT MOMENT.<br />
+            THE RED THREAD IS THE SYMBOL OF TWO SOULS<br />
+            MADE FOR ONE ANOTHER,<br />
+            SEARCHING FOR EACH OTHER LONG BEFORE THEY EVER MET.
+          </p>
+        </div>
+
+        <!-- ===== VEDANT CHILDHOOD CUTOUT (Top-Right) ===== -->
+        <figure
+          class="kid-photo kid-photo--vedant"
+          data-note="Little Vedant — before he even knew I was waiting for him."
+          tabindex="0"
+          role="button"
+          aria-label="Little Vedant childhood photo — tap to read note"
+        >
+          <img
+            src="assets/vedant_cutout.png"
+            alt="Vedant as a smiling little boy wearing a rust-orange kurta and cream scarf"
+            loading="eager"
+          />
+          <figcaption class="kid-caption">little vedant</figcaption>
+        </figure>
+
+        <!-- ===== STICKER 0A: Vintage Love Postage Stamp (below Poem 1) ===== -->
+        <button
+          type="button"
+          class="sticker sticker--stamp"
+          data-note="Sent straight from our childhood — stamped for forever."
+          aria-label="Vintage love postage stamp"
+        >
+          <svg viewBox="0 0 180 148" class="sticker-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="stampPaper" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fbf7f1" />
+                <stop offset="100%" stop-color="#efe5d8" />
+              </linearGradient>
+            </defs>
+            <!-- Perforated postage stamp edge -->
+            <path
+              d="M14 14 H166 V134 H14 Z"
+              fill="url(#stampPaper)"
+              stroke="#fdfcfa"
+              stroke-width="6"
+              stroke-dasharray="0 13"
+              stroke-linecap="round"
+            />
+            <rect x="14" y="14" width="152" height="120" rx="2" fill="url(#stampPaper)" stroke="#d9c6b4" stroke-width="1" />
+            <!-- Inner crimson printed border -->
+            <rect x="24" y="24" width="132" height="100" fill="none" stroke="#a63036" stroke-width="1.3" opacity="0.82" />
+            <rect x="28" y="28" width="124" height="92" fill="none" stroke="#a63036" stroke-width="0.6" opacity="0.5" />
+            <!-- Tiny top label -->
+            <text x="90" y="44" text-anchor="middle" font-family="Special Elite, monospace" font-size="10" letter-spacing="2.4" fill="#9e262b">LOVE MAIL</text>
+            <!-- Center crimson heart -->
+            <path
+              d="M90 94 C90 94 64 78 64 62 C64 53 71 48 78 48 C83 48 87.5 51 90 55 C92.5 51 97 48 102 48 C109 48 116 53 116 62 C116 78 90 94 90 94 Z"
+              fill="#a22a30"
+              opacity="0.92"
+            />
+            <path d="M72 57 C74 53.5 78 52.5 81 53.5" stroke="#eab0ad" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.6" />
+            <!-- Date caption -->
+            <text x="90" y="111" text-anchor="middle" font-family="Special Elite, monospace" font-size="9.5" letter-spacing="2" fill="#6d4746">31 · 12 · 26</text>
+            <!-- Delicate vintage circular postmark on top-right corner -->
+            <g opacity="0.38" stroke="#3c302e" fill="none">
+              <circle cx="144" cy="40" r="18" stroke-width="0.9" />
+              <circle cx="144" cy="40" r="13" stroke-width="0.6" />
+              <path d="M126 52 Q144 46 164 54" stroke-width="0.8" />
+              <path d="M128 58 Q146 52 166 60" stroke-width="0.8" />
+            </g>
+          </svg>
+        </button>
+
+        <!-- ===== STICKER 0B: Delicate Blush-Crimson Ribbon Bow (right gap above bandage) ===== -->
+        <button
+          type="button"
+          class="sticker sticker--bow"
+          data-note="Tied gently around every memory we keep."
+          aria-label="Crimson silk ribbon bow sticker"
+        >
+          <svg viewBox="0 0 210 155" class="sticker-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="bowFill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#c95a5d" />
+                <stop offset="52%" stop-color="#a53137" />
+                <stop offset="100%" stop-color="#7c1d24" />
+              </linearGradient>
+              <linearGradient id="bowLoopLight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d87a7c" />
+                <stop offset="100%" stop-color="#9e2a30" />
+              </linearGradient>
+            </defs>
+            <g stroke="#6c1920" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Flowing ribbon tails -->
+              <path d="M98 66 C82 92, 62 118, 42 138 L62 132 L68 148 C84 126, 98 98, 105 70 Z" fill="url(#bowFill)" />
+              <path d="M112 66 C128 92, 148 118, 168 138 L148 132 L142 148 C126 126, 112 98, 105 70 Z" fill="url(#bowFill)" />
+              <!-- Left satin loop -->
+              <path d="M100 58 C78 24, 24 14, 18 46 C14 70, 56 80, 100 66 Z" fill="url(#bowLoopLight)" />
+              <path d="M92 59 C74 36, 38 30, 32 49 C29 61, 58 66, 92 61 Z" fill="#6b1820" opacity="0.28" stroke="none" />
+              <!-- Right satin loop -->
+              <path d="M110 58 C132 24, 186 14, 192 46 C196 70, 154 80, 110 66 Z" fill="url(#bowLoopLight)" />
+              <path d="M118 59 C136 36, 172 30, 178 49 C181 61, 152 66, 118 61 Z" fill="#6b1820" opacity="0.28" stroke="none" />
+              <!-- Center silk knot -->
+              <rect x="93" y="48" width="24" height="24" rx="8" fill="url(#bowFill)" />
+              <!-- Soft specular silk highlight -->
+              <path d="M40 34 Q62 28 84 44" fill="none" stroke="#f2c4c2" stroke-width="1.8" opacity="0.55" />
+              <path d="M170 34 Q148 28 126 44" fill="none" stroke="#f2c4c2" stroke-width="1.8" opacity="0.55" />
+              <path d="M99 54 Q105 51 111 54" fill="none" stroke="#f2c4c2" stroke-width="1.5" opacity="0.55" />
+            </g>
+          </svg>
+        </button>
+
+        <!-- ===== STICKER 1: Scalloped "I love you" note (Upper-Left) ===== -->
+        <button
+          type="button"
+          class="sticker sticker--ily"
+          data-note="Every version of me has always loved you."
+          aria-label="I love you sticker"
+        >
+          <span class="paper-shape paper-shape--deckle" aria-hidden="true"></span>
+          <span class="ily-text">I love you</span>
+        </button>
+
+        <!-- ===== STICKER 2: Vintage Bandage with tiny heart (Upper-Center over thread) ===== -->
+        <button
+          type="button"
+          class="sticker sticker--bandage"
+          data-note="For every hard day we’ll softly heal together."
+          aria-label="Vintage heart bandage sticker"
+        >
+          <svg viewBox="0 0 220 92" class="sticker-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="bandGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f0cfb3" />
+                <stop offset="50%" stop-color="#e7be9c" />
+                <stop offset="100%" stop-color="#d8a883" />
+              </linearGradient>
+              <linearGradient id="gauzeGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#faf3eb" />
+                <stop offset="100%" stop-color="#efe3d6" />
+              </linearGradient>
+              <pattern id="bandDots" width="12" height="12" patternUnits="userSpaceOnUse">
+                <circle cx="3" cy="3" r="1.4" fill="#c6916b" opacity="0.48" />
+                <circle cx="9" cy="9" r="1.4" fill="#c6916b" opacity="0.48" />
+              </pattern>
+            </defs>
+            <g transform="rotate(30 110 46)">
+              <!-- Main adhesive strip -->
+              <rect x="14" y="14" width="192" height="64" rx="32" fill="url(#bandGrad)" stroke="#c79570" stroke-width="1.2" />
+              <!-- Subtle fabric perforation texture on left & right wings -->
+              <rect x="22" y="20" width="54" height="52" rx="22" fill="url(#bandDots)" />
+              <rect x="144" y="20" width="54" height="52" rx="22" fill="url(#bandDots)" />
+              <!-- Center gauze pad -->
+              <rect x="78" y="19" width="64" height="54" rx="7" fill="url(#gauzeGrad)" stroke="#d2b7a0" stroke-width="1.1" />
+              <!-- Painted tiny crimson heart -->
+              <path
+                d="M110 56 C110 56 93 45 93 36 C93 31 97.5 28 102 28 C105.5 28 108.5 30 110 33 C111.5 30 114.5 28 118 28 C122.5 28 127 31 127 36 C127 45 110 56 110 56 Z"
+                fill="#a62c31"
+              />
+              <path d="M98 34 C99 31.5 102 31 103.5 31.5" stroke="#e48c8a" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.6" />
+            </g>
+          </svg>
+        </button>
+
+        <!-- ===== STICKER 3: Heart Wax Seal (Right-Middle) ===== -->
+        <button
+          type="button"
+          class="sticker sticker--seal"
+          data-note="Sealed long before our first hello. Happy New Year, Vedant."
+          aria-label="Burgundy heart wax seal sticker"
+        >
+          <img src="assets/wax_seal.png" alt="Deep burgundy heart-shaped wax seal stamp" />
+        </button>
+
+        <!-- ===== STICKER 4: Pinky Promise hands (Middle-Left) ===== -->
+        <button
+          type="button"
+          class="sticker sticker--pinky"
+          data-note="Two little fingers, one quiet forever promise."
+          aria-label="Pinky promise line art sticker"
+        >
+          <svg viewBox="0 0 260 155" class="sticker-svg" aria-hidden="true">
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <!-- Delicate red thread looping between the two pinky fingers into a heart -->
+              <path
+                d="M111 72 C102 52, 114 34, 128 45 C140 31, 155 46, 141 64 C134 72, 128 76, 128 76 C128 76, 117 69, 111 58"
+                stroke="#b02c32"
+                stroke-width="2.4"
+              />
+              <path d="M108 74 C118 82, 134 81, 145 72" stroke="#b02c32" stroke-width="2.2" />
+              <circle cx="109" cy="73" r="2.2" fill="#b02c32" />
+              <circle cx="144" cy="72" r="2.2" fill="#b02c32" />
+
+              <!-- Left hand (reaching in gently from left) -->
+              <path
+                d="M8 112 C28 96, 44 76, 62 66 C74 59, 86 62, 92 67 C99 73, 108 76, 118 76 C124 76, 125 84, 118 86 C106 89, 98 86, 90 83"
+                stroke="#231e1d"
+                stroke-width="2.4"
+              />
+              <!-- Left hand curled fingers -->
+              <path
+                d="M42 126 C56 116, 72 112, 85 108 C94 105, 98 96, 91 90 C84 85, 76 88, 70 94"
+                stroke="#231e1d"
+                stroke-width="2.3"
+              />
+              <path d="M74 91 C78 83, 88 79, 95 85 C101 90, 97 100, 88 103" stroke="#231e1d" stroke-width="2.1" />
+              <path d="M62 103 C67 96, 76 94, 83 99 C88 104, 84 112, 74 114" stroke="#231e1d" stroke-width="2.1" />
+              <!-- Subtle left thumb curve -->
+              <path d="M36 90 C48 79, 64 76, 75 79" stroke="#231e1d" stroke-width="2" />
+              <!-- Delicate blush fingernail -->
+              <ellipse cx="119.5" cy="80.5" rx="3.2" ry="2.1" fill="#e8a4a2" stroke="#b05658" stroke-width="0.7" />
+
+              <!-- Right hand (reaching in gently from right, pinky hooking upward) -->
+              <path
+                d="M252 128 C232 114, 218 96, 200 84 C188 76, 174 78, 166 84 C156 91, 146 92, 136 86 C128 81, 128 73, 136 71 C146 68, 154 74, 161 78"
+                stroke="#231e1d"
+                stroke-width="2.4"
+              />
+              <!-- Right hand curled fingers & wrist -->
+              <path
+                d="M214 148 C196 136, 180 128, 168 122 C158 117, 154 106, 162 100 C170 94, 180 98, 186 105"
+                stroke="#231e1d"
+                stroke-width="2.3"
+              />
+              <path d="M181 101 C176 93, 166 90, 158 96 C152 101, 156 111, 166 114" stroke="#231e1d" stroke-width="2.1" />
+              <path d="M194 114 C188 107, 178 105, 171 111 C166 116, 170 124, 181 126" stroke="#231e1d" stroke-width="2.1" />
+              <path d="M224 102 C210 92, 194 88, 184 91" stroke="#231e1d" stroke-width="2" />
+              <!-- Delicate blush fingernail -->
+              <ellipse cx="134.5" cy="76.5" rx="3.2" ry="2.1" fill="#e8a4a2" stroke="#b05658" stroke-width="0.7" />
+            </g>
+          </svg>
+        </button>
+
+        <!-- ===== STICKER 5: Wrapped Rose Bouquet (Center-Left) ===== -->
+        <button
+          type="button"
+          class="sticker sticker--bouquet"
+          data-note="Still choosing you in every season, every year."
+          aria-label="Rose bouquet sticker"
+        >
+          <img src="assets/bouquet.png" alt="Kraft paper wrapped bouquet of red and blush pink roses" />
+        </button>
+
+        <!-- ===== STICKER 6: Torn paper "Love you to the moon and back" (Lower-Right) ===== -->
+        <button
+          type="button"
+          class="sticker sticker--moon"
+          data-note="And through every single midnight after this one."
+          aria-label="Love you to the moon and back note"
+        >
+          <span class="paper-shape paper-shape--torn" aria-hidden="true"></span>
+          <span class="moon-text">Love you<br />to the moon<br />and back</span>
+        </button>
+
+        <!-- ===== STICKER 7: Anatomical Red Ink Heart (Lower-Left above Manvi) ===== -->
+        <button
+          type="button"
+          class="sticker sticker--heart"
+          data-note="My heart already knew your name long before I met you."
+          aria-label="Anatomical red heart sketch sticker"
+        >
+          <img src="assets/anatomical_heart.png" alt="Vintage crimson ink botanical sketch of an anatomical heart" />
+        </button>
+
+        <!-- ===== STICKER 8: Mini Love Envelope (Lower-Center, opens full New Year letter!) ===== -->
+        <button
+          type="button"
+          class="sticker sticker--envelope"
+          id="envelopeSticker"
+          data-note="Tap to open my New Year letter for you."
+          aria-label="Open my New Year love letter"
+        >
+          <svg viewBox="0 0 180 198" class="sticker-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="envBody" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f7efe5" />
+                <stop offset="100%" stop-color="#e8d8c5" />
+              </linearGradient>
+              <linearGradient id="envFlap" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fcf7f0" />
+                <stop offset="100%" stop-color="#efe2d2" />
+              </linearGradient>
+            </defs>
+            <!-- Soft rounded paper-sticker white rim -->
+            <path
+              d="M90 12 L166 78 C172 83 172 89 172 95 L172 174 C172 184 164 190 154 190 L26 190 C16 190 8 184 8 174 L8 95 C8 89 8 83 14 78 Z"
+              fill="#fffdfb"
+              stroke="#e5d7c8"
+              stroke-width="1.5"
+            />
+            <!-- Inner open envelope top flap -->
+            <path
+              d="M90 22 L160 84 L20 84 Z"
+              fill="url(#envFlap)"
+              stroke="#d9c6b2"
+              stroke-width="1"
+            />
+            <!-- Cute crimson handwriting inside open top flap -->
+            <text
+              x="90"
+              y="62"
+              text-anchor="middle"
+              font-family="Allura, cursive"
+              font-size="18"
+              fill="#a8363c"
+              opacity="0.88"
+            >I love you</text>
+            <!-- Folded envelope side pockets -->
+            <path d="M18 84 L90 138 L162 84 L162 174 C162 178 158 181 153 181 L27 181 C22 181 18 178 18 174 Z" fill="url(#envBody)" stroke="#d9c6b2" stroke-width="1" />
+            <!-- Subtle crease shadows -->
+            <path d="M18 179 L90 126 L162 179" fill="none" stroke="#cfb9a2" stroke-width="1.1" opacity="0.7" />
+            <!-- Folded crimson heart/kiss stamp peeking center -->
+            <path
+              d="M90 162 C90 162 56 140 56 116 C56 101 68 92 79 92 C85 92 88 95 90 99 C92 95 95 92 101 92 C112 92 124 101 124 116 C124 140 90 162 90 162 Z"
+              fill="#9e242b"
+            />
+            <path d="M90 99 L90 162" stroke="#7c181e" stroke-width="1.2" opacity="0.55" />
+            <path d="M68 106 C72 101 77 100 81 101" stroke="#df8a87" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.45" />
+          </svg>
+          <span class="envelope-ping" aria-hidden="true">tap me</span>
+        </button>
+
+        <!-- ===== MANVI CHILDHOOD CUTOUT (Bottom-Left) ===== -->
+        <figure
+          class="kid-photo kid-photo--manvi"
+          data-note="Little Manvi — holding the other end of the same red thread."
+          tabindex="0"
+          role="button"
+          aria-label="Little Manvi childhood photo — tap to read note"
+        >
+          <img
+            src="assets/manvi_cutout.png"
+            alt="Manvi as a smiling little girl in a sparkling baby blue dress"
+            loading="eager"
+          />
+          <figcaption class="kid-caption">little manvi</figcaption>
+        </figure>
+
+        <!-- ===== POEM 2 (Bottom-Right, condensed vintage serif/hand-printed style) ===== -->
+        <div class="poem poem--bottom" data-reveal>
+          <p>
+            AND I DON’T KNOW THE EXACT MOMENT OURS BEGAN.<br />
+            MAYBE WHEN WE WERE LITTLE, LIVING OUR OWN CHILDHOODS,<br />
+            WITHOUT KNOWING THAT SOMEWHERE IN THE WORLD<br />
+            THERE WAS SOMEONE WE’D SHARE SO MUCH WITH.<br />
+            MAYBE WHEN WE LAUGHED BEFORE WE KNEW EACH OTHER,<br />
+            OR LOOKED UP AT THE SAME SKY WITHOUT KNOWING<br />
+            THAT ONE DAY WE’D LOOK AT EACH OTHER THIS DEEPLY.
+          </p>
+          <p>
+            WHAT I KNOW FOR CERTAIN IS THAT THIS THREAD<br />
+            KEPT PULLING US CLOSER — WITH EVERY STEP,<br />
+            EVERY DECISION, EVERY COINCIDENCE DISGUISED AS DESTINY.<br />
+            UNTIL ONE DAY, WITHOUT EVEN REALIZING IT,<br />
+            WE WERE STANDING RIGHT IN FRONT OF EACH OTHER,<br />
+            AND EVERYTHING FIT. YOUR LAUGH, YOUR WORDS,<br />
+            YOUR EYES, THE WAY YOU STAY. AND MY HEART,<br />
+            WHICH HAD YOUR NAME WRITTEN ON IT LONG AGO.
+          </p>
+          <p>
+            TODAY, WHEN I LOOK AT YOU AND HOLD YOUR HAND,<br />
+            I THINK ABOUT HOW MAGICAL IT ALL WAS.<br />
+            I THINK MAYBE YOU AND I WERE ALWAYS DESTINED.<br />
+            THAT THIS INVISIBLE RED THREAD, WHICH BEGAN<br />
+            IN OUR CHILDHOOD, LED US STRAIGHT<br />
+            TO THE LOVE WE LIVE TODAY.
+          </p>
+          <p class="poem-signoff">
+            THANK YOU FOR BEING MY PERSON.<br />
+            MY SWEETEST COINCIDENCE. MY DESTINY,<br />
+            TANGLED SOFTLY WITH MINE.<br />
+            <strong>MY RED THREAD.</strong>
+          </p>
+        </div>
+
+        <!-- Subtle floating whisper toast for sticker taps -->
+        <div class="whisper-toast" id="whisperToast" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- ================= CONTINUATION: "OUR OLD PICTURES" ================= -->
+      <section class="filmstrip-section" id="filmstripSection" aria-label="Then and always">
+        <div class="filmstrip-intro" data-reveal>
+          <p class="filmstrip-eyebrow">somewhere along that thread...</p>
+          <h2 class="filmstrip-heading">If our little selves could see us now</h2>
+        </div>
+
+        <figure class="keepsake-frame" data-reveal>
+          <span class="washi-tape washi-tape--left" aria-hidden="true"></span>
+          <span class="washi-tape washi-tape--right" aria-hidden="true"></span>
+          <div class="keepsake-img-wrap">
+            <img
+              src="us_together.jpeg"
+              alt="Playful childhood filmstrip photo of little Manvi and little Vedant smiling together"
+              class="keepsake-img"
+            />
+            <!-- Cute tiny wax-heart seal sticker resting gracefully on bottom-right corner -->
+            <img
+              src="assets/wax_seal.png"
+              alt=""
+              class="keepsake-corner-seal"
+              aria-hidden="true"
+            />
+          </div>
+          <figcaption class="keepsake-caption">
+            <span class="caption-script">Happy New Year 2027, Vedant</span>
+            <span class="caption-sub">From the two kids who hadn’t even met yet — to us, right here.</span>
+          </figcaption>
+        </figure>
+
+        <!-- ================= 1. OPEN WHEN... ENVELOPES ================= -->
+        <section class="extras-block" aria-labelledby="openWhenHeading" data-reveal>
+          <p class="extras-eyebrow">folded just for the moments ahead</p>
+          <h3 class="extras-heading" id="openWhenHeading">Open when...</h3>
+          <div class="open-when-grid">
+            <button
+              type="button"
+              class="ow-card"
+              data-ow="miss"
+              aria-label="Open when you miss me"
+            >
+              <span class="ow-flap" aria-hidden="true"></span>
+              <span class="ow-wax" aria-hidden="true">♥</span>
+              <span class="ow-title">you miss me</span>
+              <span class="ow-hint">tap to unseal</span>
+            </button>
+
+            <button
+              type="button"
+              class="ow-card"
+              data-ow="tired"
+              aria-label="Open when you have had a long day"
+            >
+              <span class="ow-flap" aria-hidden="true"></span>
+              <span class="ow-wax" aria-hidden="true">♥</span>
+              <span class="ow-title">you’ve had a long day</span>
+              <span class="ow-hint">tap to unseal</span>
+            </button>
+
+            <button
+              type="button"
+              class="ow-card"
+              data-ow="loved"
+              aria-label="Open when you need to feel loved"
+            >
+              <span class="ow-flap" aria-hidden="true"></span>
+              <span class="ow-wax" aria-hidden="true">♥</span>
+              <span class="ow-title">you need a reminder</span>
+              <span class="ow-hint">tap to unseal</span>
+            </button>
+
+            <button
+              type="button"
+              class="ow-card"
+              data-ow="morning"
+              aria-label="Open on New Year morning"
+            >
+              <span class="ow-flap" aria-hidden="true"></span>
+              <span class="ow-wax" aria-hidden="true">♥</span>
+              <span class="ow-title">it’s New Year morning</span>
+              <span class="ow-hint">tap to unseal</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= 2. REASONS I LOVE YOU NOTE DECK ================= -->
+        <section class="extras-block" aria-labelledby="reasonsHeading" data-reveal>
+          <p class="extras-eyebrow">a few quiet truths</p>
+          <h3 class="extras-heading" id="reasonsHeading">Little things I love about you</h3>
+          <div class="reason-card" id="reasonCard">
+            <span class="reason-tape" aria-hidden="true"></span>
+            <span class="reason-count" id="reasonCount">01 / 12</span>
+            <p class="reason-text" id="reasonText">
+              The way you calm my whole mind just by saying a few words in that steady voice of yours.
+            </p>
+            <button type="button" class="reason-btn" id="nextReasonBtn">
+              Pull another note ♥
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= 3. REDEEMABLE 2027 LOVE COUPONS ================= -->
+        <section class="extras-block" aria-labelledby="couponsHeading" data-reveal>
+          <p class="extras-eyebrow">valid all through 2027</p>
+          <h3 class="extras-heading" id="couponsHeading">Little promises for you</h3>
+          <p class="extras-sub">Tap any ticket to stamp it redeemed — send me a screenshot anytime.</p>
+          <div class="coupon-grid">
+            <button type="button" class="coupon" data-coupon-id="hug">
+              <span class="coupon-num">NO. 01</span>
+              <strong class="coupon-title">Unlimited Hugs &amp; Head Rubs</strong>
+              <span class="coupon-desc">Zero timer, zero rushing, redeemable on any tired evening.</span>
+              <span class="coupon-stamp" aria-hidden="true">REDEEMED ♥</span>
+            </button>
+
+            <button type="button" class="coupon" data-coupon-id="food">
+              <span class="coupon-num">NO. 02</span>
+              <strong class="coupon-title">Your Favorite Food Date</strong>
+              <span class="coupon-desc">Wherever you’re craving, my treat — dessert included.</span>
+              <span class="coupon-stamp" aria-hidden="true">REDEEMED ♥</span>
+            </button>
+
+            <button type="button" class="coupon" data-coupon-id="movie">
+              <span class="coupon-num">NO. 03</span>
+              <strong class="coupon-title">Full Movie Control</strong>
+              <span class="coupon-desc">You pick the film, the snacks, and I promise not to fall asleep.</span>
+              <span class="coupon-stamp" aria-hidden="true">REDEEMED ♥</span>
+            </button>
+
+            <button type="button" class="coupon" data-coupon-id="drive">
+              <span class="coupon-num">NO. 04</span>
+              <strong class="coupon-title">Late-Night Drive &amp; Your Playlist</strong>
+              <span class="coupon-desc">Windows down, hand in yours, and only your favorite songs.</span>
+              <span class="coupon-stamp" aria-hidden="true">REDEEMED ♥</span>
+            </button>
+          </div>
+          <button type="button" class="coupon-reset" id="resetCouponsBtn">reset stamps</button>
+        </section>
+
+        <!-- ================= 4. PLAYFUL NEW YEAR QUESTION ================= -->
+        <section class="extras-block question-card" aria-labelledby="questionHeading" data-reveal>
+          <p class="extras-eyebrow">one tiny question before midnight</p>
+          <h3 class="question-title" id="questionHeading">
+            Will you stay my favorite person<br />all through 2027 (and forever)?
+          </h3>
+          <div class="question-actions" id="questionActions">
+            <button type="button" class="q-btn q-btn--yes" id="yesForeverBtn">Yes, always ♥</button>
+            <button type="button" class="q-btn q-btn--no" id="noForeverBtn">Let me think...</button>
+          </div>
+          <p class="question-reply" id="questionReply" aria-live="polite"></p>
+        </section>
+
+        <!-- Minimal New Year Countdown / Midnight Greeting -->
+        <div class="nye-card" id="nyeCard" data-reveal>
+          <div class="nye-label" id="nyeLabel">counting down to our 2027</div>
+          <div class="nye-timer" id="nyeTimer" aria-live="polite">
+            <div class="nye-unit"><span id="cdHours">00</span><small>hrs</small></div>
+            <span class="nye-colon">:</span>
+            <div class="nye-unit"><span id="cdMins">00</span><small>min</small></div>
+            <span class="nye-colon">:</span>
+            <div class="nye-unit"><span id="cdSecs">00</span><small>sec</small></div>
+          </div>
+          <button type="button" class="celebrate-btn" id="celebrateBtn">
+            Make a midnight wish ♥
+          </button>
+        </div>
+
+        <footer class="sheet-footer">
+          <p class="footer-sign">always yours, <span>Manvi</span></p>
+          <p class="footer-date">31 · 12 · 2026 &nbsp;→&nbsp; 01 · 01 · 2027</p>
+        </footer>
+      </section>
+    </article>
+  </main>
+
+  <!-- ================= NEW YEAR LOVE LETTER MODAL ================= -->
+  <div class="letter-modal" id="letterModal" role="dialog" aria-modal="true" aria-labelledby="letterTitle" hidden>
+    <div class="letter-backdrop" id="letterBackdrop"></div>
+    <div class="letter-paper">
+      <button type="button" class="letter-close" id="letterClose" aria-label="Close letter">×</button>
+      <div class="letter-seal-top" aria-hidden="true">
+        <img src="assets/wax_seal.png" alt="" />
+      </div>
+      <p class="letter-date">New Year’s Eve · 2026</p>
+      <h2 class="letter-title" id="letterTitle">My dearest Vedant,</h2>
+      <div class="letter-body">
+        <p>
+          When I look at our childhood pictures side by side, my heart goes really quiet.
+          Two tiny people smiling in completely different rooms, completely different days —
+          never guessing that years later, their laughter would end up sounding like home to each other.
+        </p>
+        <p>
+          Thank you for every soft moment you gave me this year. For the calm in your voice,
+          the warmth in the way you hold me, and the way even ordinary days feel like something
+          worth remembering when I’m with you.
+        </p>
+        <p>
+          Here’s to 2027 — to new memories, softer mornings, longer hugs, and holding tightly
+          to this red thread that found its way to you from the very beginning.
+        </p>
+      </div>
+      <p class="letter-closing">
+        Forever tied to you,<br />
+        <span>Manvi ♥</span>
+      </p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

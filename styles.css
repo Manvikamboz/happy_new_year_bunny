@@ -1,0 +1,1459 @@
+/* ==========================================================================
+   Our Red Thread — Scrapbook Poster & New Year Keepsake
+   Warm editorial paper canvas, textured hand-drawn red thread & interactive stickers
+   ========================================================================== */
+
+:root {
+  --desk-bg: #f3eee8;
+  --paper-bg: #fdfcfa;
+  --paper-soft: #f7f2ec;
+  --ink: #231e1d;
+  --ink-muted: #5a4e4c;
+  --crimson: #9e262b;
+  --crimson-soft: #c45e5e;
+  --crimson-blush: #d68582;
+  --burgundy: #58202c;
+  --gold: #c6a164;
+
+  --shadow-sheet:
+    0 24px 70px rgba(56, 38, 34, 0.10),
+    0 4px 18px rgba(56, 38, 34, 0.06);
+  --shadow-sticker: 0 10px 22px rgba(48, 28, 26, 0.12);
+  --shadow-sticker-hover: 0 16px 32px rgba(90, 26, 30, 0.20);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--desk-bg);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 252, 248, 0.9), transparent 55%),
+    radial-gradient(circle at 82% 84%, rgba(214, 178, 168, 0.18), transparent 52%),
+    var(--desk-bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ================= AMBIENT PETALS / SPARKLES CANVAS ================= */
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* ================= FLOATING CONTROLS ================= */
+.floating-controls {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 40;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pill-btn {
+  appearance: none;
+  border: 1px solid rgba(158, 38, 43, 0.22);
+  background: rgba(253, 251, 248, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 8px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 6px 20px rgba(45, 25, 22, 0.08);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+}
+
+.pill-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(104, 28, 32, 0.14);
+  border-color: rgba(158, 38, 43, 0.45);
+}
+
+.pill-btn--primary {
+  background: var(--crimson);
+  color: #fffaf7;
+  border-color: var(--crimson);
+}
+
+.pill-btn--primary:hover {
+  background: #841d22;
+  border-color: #841d22;
+}
+
+.pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--crimson);
+  box-shadow: 0 0 0 3px rgba(158, 38, 43, 0.18);
+}
+
+/* ================= GALLERY SCRAPBOOK SHEET ================= */
+.sheet-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 36px 18px 64px;
+}
+
+.scrapbook-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  background:
+    radial-gradient(ellipse at 50% 0%, #ffffff 0%, var(--paper-bg) 62%, #f9f5ef 100%);
+  border-radius: 4px;
+  box-shadow: var(--shadow-sheet);
+  overflow: hidden;
+  border: 1px solid rgba(110, 88, 78, 0.09);
+}
+
+.paper-grain-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0.72;
+  filter: url(#paper-grain);
+  background: #fdfcfa;
+  mix-blend-mode: multiply;
+}
+
+/* Subtle top dedication line */
+.year-kicker {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding-top: 22px;
+  font-family: "Special Elite", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(122, 52, 56, 0.65);
+}
+
+.kicker-heart {
+  color: var(--crimson);
+  font-size: 0.85rem;
+}
+
+/* ================= COLLAGE STAGE (proportional coordinate system!) ================= */
+.collage-stage {
+  position: relative;
+  width: 100%;
+  /* Matches 900 x 1540 reference poster proportions exactly */
+  aspect-ratio: 900 / 1540;
+  margin-top: 6px;
+}
+
+/* Hand-drawn Red Thread SVG */
+.red-thread-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.thread-layer {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.thread-halo {
+  stroke: url(#red-thread-soft);
+  stroke-width: 17;
+  opacity: 0.34;
+}
+
+.thread-strand {
+  stroke: #b93d3f;
+  stroke-width: 7.2;
+  stroke-dasharray: 22 6 12 8 30 5;
+  opacity: 0.62;
+}
+
+.thread-core {
+  stroke: url(#red-thread-grad);
+  stroke-width: 8.6;
+  opacity: 0.94;
+}
+
+.thread-highlight {
+  stroke: #da6b68;
+  stroke-width: 2.1;
+  stroke-dasharray: 8 10 18 7;
+  opacity: 0.55;
+}
+
+.thread-knot {
+  opacity: 0;
+  transition: opacity 0.65s ease;
+}
+
+.thread-knot.is-visible {
+  opacity: 1;
+}
+
+/* ================= POEM TYPOGRAPHY ================= */
+.poem {
+  position: absolute;
+  z-index: 8;
+  font-family: "Oswald", "Cormorant Garamond", sans-serif;
+  font-weight: 300;
+  text-transform: uppercase;
+  text-align: center;
+  color: #1f1a1a;
+  letter-spacing: 0.025em;
+  line-height: 1.38;
+  /* Proportional scaling inside the 900px poster canvas */
+  font-size: clamp(8.4px, 1.52vw, 13.7px);
+}
+
+.poem p {
+  margin: 0 0 1.05em;
+}
+
+.poem p:last-child {
+  margin-bottom: 0;
+}
+
+.poem--top {
+  top: 2.5%;
+  left: 3.6%;
+  width: 48%;
+}
+
+.poem--bottom {
+  bottom: 1.8%;
+  right: 3.4%;
+  width: 58%;
+  font-size: clamp(7.5px, 1.32vw, 12px);
+  line-height: 1.28;
+}
+
+.poem--bottom p {
+  margin-bottom: 0.72em;
+}
+
+.poem-signoff strong {
+  display: inline-block;
+  margin-top: 0.15em;
+  font-weight: 400;
+  color: var(--crimson);
+  letter-spacing: 0.08em;
+}
+
+/* ================= CHILDHOOD PHOTO CUTOUTS ================= */
+.kid-photo {
+  position: absolute;
+  margin: 0;
+  z-index: 6;
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  filter: drop-shadow(0 12px 24px rgba(56, 36, 30, 0.14));
+}
+
+.kid-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.kid-photo:hover,
+.kid-photo:focus-visible {
+  transform: scale(1.028) translateY(-4px);
+  filter: drop-shadow(0 18px 30px rgba(102, 30, 34, 0.22));
+}
+
+.kid-photo--vedant {
+  top: 0.8%;
+  right: 1.2%;
+  width: 42%;
+  transform: rotate(-1deg);
+  z-index: 6;
+}
+
+.kid-photo--vedant:hover,
+.kid-photo--vedant:focus-visible {
+  transform: rotate(-0.3deg) scale(1.028) translateY(-4px);
+}
+
+.kid-photo--manvi {
+  bottom: 1%;
+  left: 2%;
+  width: 30%;
+  transform: rotate(-1.5deg);
+  z-index: 7;
+}
+
+.kid-photo--manvi:hover,
+.kid-photo--manvi:focus-visible {
+  transform: rotate(-0.5deg) scale(1.03) translateY(-4px);
+}
+
+.kid-caption {
+  position: absolute;
+  bottom: 4%;
+  font-family: "Caveat", cursive;
+  font-size: clamp(11px, 1.9vw, 17px);
+  color: rgba(114, 42, 46, 0.72);
+  background: rgba(253, 250, 246, 0.85);
+  padding: 1px 10px;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+}
+
+.kid-photo--vedant .kid-caption {
+  right: 18%;
+}
+
+.kid-photo--manvi .kid-caption {
+  left: 16%;
+  bottom: 2%;
+}
+
+.kid-photo:hover .kid-caption,
+.kid-photo:focus-visible .kid-caption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ================= INTERACTIVE SCRAPBOOK STICKERS ================= */
+.sticker {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 10;
+  outline: none;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sticker img,
+.sticker-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sticker:focus-visible {
+  filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0)) drop-shadow(0 0 8px rgba(158, 38, 43, 0.45));
+}
+
+/* Vintage Love Mail Postage Stamp (open pocket below Poem 1) */
+.sticker--stamp {
+  top: 19.2%;
+  left: 11.2%;
+  width: 13.4%;
+  z-index: 10;
+  transform: rotate(-9deg);
+  filter: drop-shadow(0 7px 14px rgba(68, 36, 30, 0.14));
+}
+
+.sticker--stamp:hover {
+  transform: rotate(-4deg) scale(1.08);
+  filter: drop-shadow(0 12px 22px rgba(108, 30, 34, 0.22));
+}
+
+/* Delicate Crimson-Blush Silk Ribbon Bow (right open pocket beside Vedant) */
+.sticker--bow {
+  top: 24.8%;
+  left: 37.2%;
+  width: 14.5%;
+  z-index: 10;
+  transform: rotate(10deg);
+  filter: drop-shadow(0 8px 16px rgba(84, 24, 28, 0.16));
+}
+
+.sticker--bow:hover {
+  transform: rotate(5deg) scale(1.08);
+  filter: drop-shadow(0 14px 24px rgba(112, 26, 32, 0.25));
+}
+
+/* Scalloped "I love you" paper sticker */
+.sticker--ily {
+  top: 29.5%;
+  left: 4.8%;
+  width: 29.5%;
+  aspect-ratio: 2.4 / 1;
+  display: grid;
+  place-items: center;
+  transform: rotate(-15deg);
+  filter: drop-shadow(0 6px 14px rgba(82, 42, 42, 0.11));
+}
+
+.sticker--ily:hover {
+  transform: rotate(-12deg) scale(1.06);
+  filter: drop-shadow(0 12px 22px rgba(128, 36, 40, 0.18));
+}
+
+.paper-shape {
+  position: absolute;
+  inset: 0;
+  background: #f5f0eb;
+  border: 1px solid rgba(160, 120, 114, 0.12);
+}
+
+.paper-shape--deckle {
+  border-radius: 36% 42% 38% 44% / 48% 52% 46% 50%;
+  filter: url(#deckle-edge);
+  background: linear-gradient(135deg, #fbf8f5 0%, #f1e9e4 100%);
+}
+
+.ily-text {
+  position: relative;
+  z-index: 2;
+  font-family: "Allura", cursive;
+  font-size: clamp(22px, 5.2vw, 48px);
+  color: #cf8a87;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Bandage sticker crossing right over the thread */
+.sticker--bandage {
+  top: 37.6%;
+  left: 40%;
+  width: 14.8%;
+  z-index: 12;
+  transform: rotate(4deg);
+  filter: drop-shadow(0 8px 14px rgba(68, 38, 28, 0.16));
+}
+
+.sticker--bandage:hover {
+  transform: rotate(8deg) scale(1.08);
+  filter: drop-shadow(0 12px 20px rgba(98, 34, 30, 0.24));
+}
+
+/* Burgundy Heart Wax Seal */
+.sticker--seal {
+  top: 42.6%;
+  right: 5.6%;
+  width: 17.2%;
+  z-index: 11;
+  transform: rotate(5deg);
+  filter: drop-shadow(0 10px 18px rgba(48, 12, 20, 0.22));
+}
+
+.sticker--seal:hover {
+  transform: rotate(1deg) scale(1.08);
+  filter: drop-shadow(0 15px 26px rgba(72, 16, 28, 0.30));
+}
+
+/* Pinky promise line art */
+.sticker--pinky {
+  top: 40.8%;
+  left: 3.6%;
+  width: 20%;
+  z-index: 9;
+  transform: rotate(-4deg);
+  mix-blend-mode: multiply;
+}
+
+.sticker--pinky:hover {
+  transform: rotate(-1deg) scale(1.08);
+}
+
+/* Kraft paper rose bouquet */
+.sticker--bouquet {
+  top: 44.8%;
+  left: 27.6%;
+  width: 18.5%;
+  z-index: 11;
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 12px 20px rgba(58, 34, 28, 0.18));
+}
+
+.sticker--bouquet:hover {
+  transform: rotate(-8deg) scale(1.06);
+  filter: drop-shadow(0 18px 28px rgba(82, 28, 28, 0.24));
+}
+
+/* Torn cream paper note: "Love you to the moon and back" */
+.sticker--moon {
+  top: 54.4%;
+  right: 1.8%;
+  width: 19.5%;
+  aspect-ratio: 1.92 / 1;
+  display: grid;
+  place-items: center;
+  z-index: 12;
+  transform: rotate(7deg);
+  filter: drop-shadow(0 7px 14px rgba(56, 38, 30, 0.13));
+}
+
+.sticker--moon:hover {
+  transform: rotate(4deg) scale(1.07);
+}
+
+.paper-shape--torn {
+  background: linear-gradient(155deg, #f6f3f0 0%, #eae4de 100%);
+  border-radius: 6px;
+  filter: url(#torn-paper);
+}
+
+.moon-text {
+  position: relative;
+  z-index: 2;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(9.5px, 1.85vw, 17px);
+  line-height: 1.15;
+  text-align: center;
+  color: #362e2c;
+}
+
+/* Anatomical crimson ink heart */
+.sticker--heart {
+  top: 50%;
+  left: 6%;
+  width: 12.2%;
+  z-index: 9;
+  transform: rotate(-8deg);
+  mix-blend-mode: multiply;
+}
+
+.sticker--heart:hover {
+  transform: rotate(-2deg) scale(1.09);
+}
+
+/* Cute mini love envelope (opens full letter modal!) */
+.sticker--envelope {
+  top: 59.6%;
+  right: 23.2%;
+  width: 11.8%;
+  z-index: 13;
+  transform: rotate(6deg);
+  filter: drop-shadow(0 10px 18px rgba(58, 30, 26, 0.18));
+}
+
+.sticker--envelope:hover {
+  transform: rotate(2deg) scale(1.09) translateY(-3px);
+  filter: drop-shadow(0 16px 26px rgba(124, 30, 34, 0.28));
+}
+
+.envelope-ping {
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "Caveat", cursive;
+  font-size: clamp(9.5px, 1.35vw, 13px);
+  color: var(--crimson);
+  background: rgba(253, 250, 246, 0.94);
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(158, 38, 43, 0.2);
+  white-space: nowrap;
+  animation: gentleBob 2.8s ease-in-out infinite;
+}
+
+@keyframes gentleBob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -4px); }
+}
+
+/* Subtle pop-up whisper toast when any sticker is tapped */
+.whisper-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 18px);
+  z-index: 60;
+  max-width: min(90vw, 420px);
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: rgba(38, 22, 24, 0.92);
+  color: #fff8f4;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(32, 14, 16, 0.24);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.whisper-toast.is-shown {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ================= CONTINUATION: OUR OLD PICTURES FILMSTRIP ================= */
+.filmstrip-section {
+  position: relative;
+  z-index: 8;
+  padding: 46px 28px 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(180deg, transparent 0%, rgba(246, 239, 231, 0.55) 100%);
+}
+
+.filmstrip-intro {
+  text-align: center;
+  margin: 12px 0 28px;
+}
+
+.filmstrip-eyebrow {
+  margin: 0 0 6px;
+  font-family: "Special Elite", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--crimson);
+  opacity: 0.82;
+}
+
+.filmstrip-heading {
+  margin: 0;
+  font-family: "Allura", cursive;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.keepsake-frame {
+  position: relative;
+  margin: 0 auto 38px;
+  width: 100%;
+  max-width: 520px;
+  background: #fffdfb;
+  padding: 16px 16px 26px;
+  border-radius: 3px;
+  transform: rotate(-1.4deg);
+  box-shadow:
+    0 20px 50px rgba(56, 34, 28, 0.14),
+    0 3px 12px rgba(56, 34, 28, 0.08);
+  border: 1px solid rgba(130, 102, 88, 0.12);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.keepsake-frame:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow:
+    0 26px 60px rgba(84, 30, 32, 0.18),
+    0 6px 16px rgba(56, 34, 28, 0.1);
+}
+
+.washi-tape {
+  position: absolute;
+  top: -12px;
+  width: 96px;
+  height: 26px;
+  background: rgba(214, 178, 166, 0.45);
+  border-left: 1px dashed rgba(140, 100, 88, 0.25);
+  border-right: 1px dashed rgba(140, 100, 88, 0.25);
+  backdrop-filter: blur(2px);
+  z-index: 4;
+}
+
+.washi-tape--left {
+  left: 24px;
+  transform: rotate(-14deg);
+}
+
+.washi-tape--right {
+  right: 24px;
+  transform: rotate(12deg);
+}
+
+.keepsake-img-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #f2ede4;
+}
+
+.keepsake-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Gentle framing crop keeps the full filmstrip & handwritten text intact */
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+/* Cute miniature wax seal placed gracefully over the bottom-right corner */
+.keepsake-corner-seal {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: clamp(46px, 9vw, 66px);
+  height: auto;
+  transform: rotate(12deg);
+  filter: drop-shadow(0 6px 10px rgba(42, 12, 18, 0.35));
+  pointer-events: none;
+}
+
+.keepsake-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 18px;
+  gap: 4px;
+}
+
+.caption-script {
+  font-family: "Caveat", cursive;
+  font-size: clamp(1.5rem, 3.6vw, 2.1rem);
+  color: var(--crimson);
+  line-height: 1.1;
+}
+
+.caption-sub {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(0.95rem, 2vw, 1.12rem);
+  color: var(--ink-muted);
+}
+
+/* ================= CUTE KEEPSAKE EXTRAS ================= */
+.extras-block {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 48px;
+  text-align: center;
+}
+
+.extras-eyebrow {
+  margin: 0 0 6px;
+  font-family: "Special Elite", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--crimson);
+  opacity: 0.8;
+}
+
+.extras-heading {
+  margin: 0 0 18px;
+  font-family: "Allura", cursive;
+  font-size: clamp(1.9rem, 4.4vw, 2.75rem);
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.12;
+}
+
+.extras-sub {
+  margin: -10px 0 20px;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-muted);
+}
+
+/* 1. Open When Envelopes */
+.open-when-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.ow-card {
+  position: relative;
+  appearance: none;
+  border: 1px solid rgba(158, 38, 43, 0.18);
+  border-radius: 6px;
+  background: linear-gradient(175deg, #fffdfb 0%, #f4ebe1 100%);
+  padding: 36px 16px 20px;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 10px 24px rgba(62, 34, 28, 0.08);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.26s ease;
+}
+
+.ow-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(104, 30, 34, 0.16);
+  border-color: rgba(158, 38, 43, 0.42);
+}
+
+.ow-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  background: linear-gradient(180deg, #ede0d1 0%, #f7efe5 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-bottom: 1px solid rgba(158, 38, 43, 0.1);
+}
+
+.ow-wax {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #9b3042, #5c1926);
+  color: #fff6f2;
+  font-size: 0.72rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 10px rgba(60, 16, 26, 0.28);
+}
+
+.ow-title {
+  margin-top: 14px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  font-size: 1.08rem;
+  color: var(--ink);
+}
+
+.ow-hint {
+  font-family: "Caveat", cursive;
+  font-size: 0.98rem;
+  color: var(--crimson);
+  opacity: 0.85;
+}
+
+/* 2. Reasons I Love You Shuffle Card */
+.reason-card {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 36px 32px 26px;
+  background: #fffdfb;
+  border: 1px solid rgba(158, 38, 43, 0.16);
+  border-radius: 4px;
+  transform: rotate(0.8deg);
+  box-shadow:
+    0 16px 38px rgba(58, 34, 28, 0.10),
+    0 2px 8px rgba(58, 34, 28, 0.05);
+  transition: transform 0.3s ease;
+}
+
+.reason-card:hover {
+  transform: rotate(0deg);
+}
+
+.reason-tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 84px;
+  height: 22px;
+  background: rgba(214, 178, 166, 0.48);
+  border-left: 1px dashed rgba(140, 100, 88, 0.25);
+  border-right: 1px dashed rgba(140, 100, 88, 0.25);
+}
+
+.reason-count {
+  display: inline-block;
+  font-family: "Special Elite", monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: rgba(158, 38, 43, 0.72);
+  margin-bottom: 12px;
+}
+
+.reason-text {
+  margin: 0 0 22px;
+  min-height: 3.4em;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.15rem, 2.5vw, 1.38rem);
+  line-height: 1.5;
+  color: #2b2321;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.reason-text.is-fading {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.reason-btn {
+  appearance: none;
+  border: 1px solid rgba(158, 38, 43, 0.32);
+  background: rgba(158, 38, 43, 0.05);
+  color: var(--crimson);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  padding: 8px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.reason-btn:hover {
+  background: var(--crimson);
+  color: #fffaf7;
+  transform: translateY(-2px);
+}
+
+/* 3. Redeemable Love Coupons */
+.coupon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.coupon {
+  position: relative;
+  appearance: none;
+  text-align: left;
+  padding: 18px 18px 16px;
+  border-radius: 6px;
+  background: linear-gradient(145deg, #fffcf8 0%, #f7efe5 100%);
+  border: 1.5px dashed rgba(158, 38, 43, 0.32);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(62, 34, 28, 0.06);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.coupon:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(102, 28, 32, 0.12);
+  border-color: rgba(158, 38, 43, 0.56);
+}
+
+.coupon-num {
+  font-family: "Special Elite", monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  color: rgba(158, 38, 43, 0.72);
+}
+
+.coupon-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.coupon-desc {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.94rem;
+  color: var(--ink-muted);
+  line-height: 1.38;
+}
+
+.coupon-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-14deg) scale(0.7);
+  padding: 4px 12px;
+  border: 2px solid var(--crimson);
+  border-radius: 4px;
+  background: rgba(255, 250, 246, 0.92);
+  font-family: "Special Elite", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--crimson);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.coupon.is-redeemed {
+  background: #f5eee6;
+  border-color: rgba(158, 38, 43, 0.22);
+}
+
+.coupon.is-redeemed .coupon-title,
+.coupon.is-redeemed .coupon-desc {
+  opacity: 0.52;
+}
+
+.coupon.is-redeemed .coupon-stamp {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(-14deg) scale(1);
+}
+
+.coupon-reset {
+  margin-top: 12px;
+  appearance: none;
+  border: none;
+  background: transparent;
+  font-family: "Special Elite", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(122, 82, 80, 0.68);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.coupon-reset:hover {
+  color: var(--crimson);
+}
+
+/* 4. Playful New Year Question */
+.question-card {
+  max-width: 480px;
+  padding: 28px 24px 26px;
+  border-radius: 14px;
+  background: rgba(255, 253, 250, 0.78);
+  border: 1px dashed rgba(158, 38, 43, 0.24);
+}
+
+.question-title {
+  margin: 4px 0 20px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(1.25rem, 3vw, 1.55rem);
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.question-actions {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  flex-wrap: wrap;
+}
+
+.q-btn {
+  appearance: none;
+  border-radius: 999px;
+  padding: 9px 22px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.02rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.q-btn--yes {
+  background: var(--crimson);
+  color: #fffaf7;
+  border: 1px solid var(--crimson);
+  box-shadow: 0 8px 20px rgba(158, 38, 43, 0.22);
+}
+
+.q-btn--yes:hover {
+  background: #811d21;
+  transform: translateY(-2px) scale(1.04);
+}
+
+.q-btn--no {
+  background: #fffdfb;
+  color: var(--ink-muted);
+  border: 1px solid rgba(110, 88, 82, 0.28);
+}
+
+.question-reply {
+  margin: 14px 0 0;
+  min-height: 1.4em;
+  font-family: "Caveat", cursive;
+  font-size: 1.35rem;
+  color: var(--crimson);
+}
+
+/* ================= NEW YEAR COUNTDOWN CARD ================= */
+.nye-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 24px 28px;
+  border-radius: 14px;
+  background: rgba(255, 253, 250, 0.85);
+  border: 1px solid rgba(158, 38, 43, 0.16);
+  box-shadow: 0 12px 32px rgba(64, 34, 30, 0.08);
+  text-align: center;
+}
+
+.nye-label {
+  font-family: "Special Elite", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 12px;
+}
+
+.nye-timer {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.nye-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 58px;
+}
+
+.nye-unit span {
+  font-family: "Oswald", sans-serif;
+  font-weight: 300;
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  color: var(--crimson);
+  line-height: 1;
+}
+
+.nye-unit small {
+  margin-top: 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.nye-colon {
+  font-family: "Oswald", sans-serif;
+  font-size: 1.9rem;
+  color: rgba(158, 38, 43, 0.45);
+  transform: translateY(-10px);
+}
+
+.celebrate-btn {
+  appearance: none;
+  border: 1px solid var(--crimson);
+  background: var(--crimson);
+  color: #fffaf7;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 10px 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(158, 38, 43, 0.22);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.celebrate-btn:hover {
+  transform: translateY(-2px);
+  background: #811d21;
+  box-shadow: 0 12px 26px rgba(158, 38, 43, 0.3);
+}
+
+/* Footer */
+.sheet-footer {
+  margin-top: 38px;
+  text-align: center;
+}
+
+.footer-sign {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--ink-muted);
+}
+
+.footer-sign span {
+  font-family: "Allura", cursive;
+  font-style: normal;
+  font-size: 2rem;
+  color: var(--crimson);
+  margin-left: 4px;
+}
+
+.footer-date {
+  margin: 4px 0 0;
+  font-family: "Special Elite", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: rgba(90, 78, 76, 0.7);
+}
+
+/* ================= NEW YEAR LOVE LETTER MODAL ================= */
+.letter-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.letter-modal[hidden] {
+  display: none;
+}
+
+.letter-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(34, 18, 20, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn 0.28s ease;
+}
+
+.letter-paper {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background:
+    linear-gradient(165deg, #fffdfb 0%, #f8f1e9 100%);
+  border: 1px solid rgba(158, 38, 43, 0.2);
+  border-radius: 6px;
+  padding: 46px 38px 36px;
+  box-shadow: 0 28px 80px rgba(24, 10, 12, 0.34);
+  animation: letterRise 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes letterRise {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.letter-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(158, 38, 43, 0.2);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.letter-close:hover {
+  background: rgba(158, 38, 43, 0.1);
+  color: var(--crimson);
+}
+
+.letter-seal-top {
+  width: 58px;
+  margin: -18px auto 14px;
+  filter: drop-shadow(0 8px 14px rgba(52, 14, 22, 0.24));
+}
+
+.letter-seal-top img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.letter-date {
+  margin: 0;
+  text-align: center;
+  font-family: "Special Elite", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(122, 52, 56, 0.7);
+}
+
+.letter-title {
+  margin: 8px 0 18px;
+  text-align: center;
+  font-family: "Allura", cursive;
+  font-size: clamp(2rem, 5vw, 2.7rem);
+  font-weight: 400;
+  color: var(--crimson);
+}
+
+.letter-body p {
+  margin: 0 0 14px;
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: #312826;
+}
+
+.letter-closing {
+  margin: 22px 0 0;
+  text-align: right;
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--ink-muted);
+}
+
+.letter-closing span {
+  display: inline-block;
+  margin-top: 4px;
+  font-family: "Allura", cursive;
+  font-style: normal;
+  font-size: 2.1rem;
+  color: var(--crimson);
+}
+
+/* ================= SOFT SCROLL REVEAL ================= */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle pulse on tap */
+.sticker.is-tapped {
+  animation: stickerPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes stickerPop {
+  0% { scale: 1; }
+  45% { scale: 1.14; }
+  100% { scale: 1; }
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 640px) {
+  .sheet-wrap {
+    padding: 0;
+  }
+
+  .scrapbook-sheet {
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  .floating-controls {
+    top: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .pill-btn {
+    font-size: 0.8rem;
+    padding: 6px 12px;
+  }
+
+  .year-kicker {
+    padding-top: 52px;
+    font-size: 0.64rem;
+  }
+
+  .poem {
+    font-size: clamp(6.8px, 1.48vw, 10px);
+    line-height: 1.28;
+  }
+
+  .poem--bottom {
+    font-size: clamp(5.8px, 1.32vw, 8.6px);
+    line-height: 1.22;
+  }
+
+  .poem--bottom p {
+    margin-bottom: 0.58em;
+  }
+
+  .letter-paper {
+    padding: 38px 24px 28px;
+  }
+
+  .filmstrip-section {
+    padding: 36px 18px 44px;
+  }
+
+  .open-when-grid,
+  .coupon-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .envelope-ping {
+    animation: none;
+  }
+}
